@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIGMENT — what two paints actually make</title>
+<meta name="description" content="Pigment mixes two paints the way paint mixes, not the way light does: subtractive, in linear light, then measured in Lab with a delta-E. Blue and yellow give a dull green, and the page shows why.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fbf7f0'/%3E%3Ccircle cx='13' cy='14' r='8' fill='%23ffcc00'/%3E%3Ccircle cx='20' cy='19' r='8' fill='%232a2e8f' opacity='0.85'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Work+Sans:wght@300;400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbf7f0; --card:#ffffff; --ink:#1d1a17; --muted:#6f6559;
+  --yellow:#e8b21a; --blue:#2a2e8f; --red:#b23a2f; --green:#3f7a5f;
+  --line:rgba(29,26,23,.14);
+  --display:"Cormorant Garamond",Georgia,serif; --body:"Work Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;max-width:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.6;-webkit-font-smoothing:antialiased}
+body.locked{overflow:hidden}
+h1,h2{margin:0;font-family:var(--display);font-weight:600;line-height:1.02;letter-spacing:-.01em}
+p{margin:0}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}
+.intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#1d1a17;color:#f7f1e6;transition:opacity .55s,visibility .55s}
+.intro.gone{opacity:0;visibility:hidden;pointer-events:none}
+.intro-inner{text-align:center;padding:24px}
+.intro-mark{color:var(--yellow);animation:drift 3s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+.intro-word{font-family:var(--display);font-size:clamp(2rem,7.6vw,3.6rem);letter-spacing:.26em;margin-top:10px}
+.intro-sub{margin-top:8px;font-family:var(--mono);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(247,241,230,.62)}
+.intro-bar{width:min(200px,56vw);height:3px;background:rgba(247,241,230,.2);margin:22px auto 0;border-radius:3px;overflow:hidden}
+.intro-bar span{display:block;height:100%;width:0;background:var(--yellow);animation:fill 2s ease forwards}
+@keyframes fill{to{width:100%}}
+.intro-skip{margin-top:18px;background:none;border:1px solid rgba(247,241,230,.3);color:rgba(247,241,230,.85);padding:8px 16px;border-radius:7px;font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase}
+.intro-skip:hover{border-color:var(--yellow);color:var(--yellow)}
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:16px;padding:12px clamp(14px,4vw,36px);background:rgba(251,247,240,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-size:1.2rem;letter-spacing:.12em;text-transform:uppercase}
+.brand svg{color:var(--blue)}
+.brand.small{font-size:.95rem}
+.nav{margin-left:auto;display:flex;gap:18px;font-size:.84rem;color:var(--muted)}
+.nav a:hover{color:var(--ink)}
+.hero{position:relative;min-height:min(74vh,620px);display:flex;align-items:center;overflow:hidden;background:#17130f;color:#f9f3e8}
+#heroArt{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(23,19,15,.86) 0%,rgba(23,19,15,.6) 55%,rgba(23,19,15,.32) 100%);pointer-events:none}
+.hero-inner{position:relative;z-index:2;width:min(1120px,92vw);margin:0 auto;padding:clamp(48px,9vw,92px) 0}
+.eyebrow{font-family:var(--mono);font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--yellow)}
+h1{font-size:clamp(2.3rem,6.6vw,4.6rem);margin:14px 0 0;max-width:19ch}
+h1 em{font-style:italic;color:var(--yellow)}
+.lede{margin-top:16px;max-width:56ch;font-size:clamp(.94rem,1.5vw,1.05rem);color:rgba(249,243,232,.85);font-weight:300}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 20px;border-radius:8px;border:1px solid transparent;font-size:.85rem;font-weight:600}
+.btn.primary{background:var(--yellow);color:#241c07;border-color:var(--yellow)}
+.btn.primary:hover{background:#f0c752}
+.btn.ghost{background:transparent;border-color:rgba(29,26,23,.28)}
+.hero .btn.ghost{border-color:rgba(249,243,232,.35);color:#f9f3e8}
+.btn.ghost:hover{border-color:var(--blue);color:var(--blue)}
+.hero .btn.ghost:hover{border-color:var(--yellow);color:var(--yellow)}
+.btn.small{padding:8px 14px;font-size:.78rem}
+.hero-stats{list-style:none;display:flex;gap:clamp(18px,4vw,44px);margin:30px 0 0;padding:0;flex-wrap:wrap}
+.hero-stats b{display:block;font-family:var(--mono);font-size:1.25rem;color:var(--yellow)}
+.hero-stats span{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(249,243,232,.6)}
+.section{width:min(1120px,92vw);margin:0 auto;padding:clamp(44px,7vw,80px) 0}
+.section-head{max-width:62ch}
+.kicker{font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--blue)}
+.section-head h2{font-size:clamp(1.7rem,3.8vw,2.7rem);margin:10px 0 0}
+.sub{margin-top:12px;color:var(--muted);font-size:.94rem}
+.grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:24px;align-items:start}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card.wide{margin-top:14px}
+.card-title{font-family:var(--display);font-size:1.2rem;font-weight:600;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hint{margin-left:auto;font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.field{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.86rem}
+.field label{color:var(--muted)}
+.field select{width:210px;max-width:58vw;padding:7px 9px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:.84rem;background:#fff;color:var(--ink)}
+.slider{display:block;margin-top:6px;padding:6px 0}
+.slabel{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.slabel output{color:var(--blue)}
+.slider input{width:100%;margin-top:6px;accent-color:var(--blue)}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mixrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.swatchbox{display:flex;flex-direction:column;gap:6px;align-items:center;flex:1 1 90px;min-width:0}
+.sw{width:100%;aspect-ratio:1/1;border-radius:10px;border:1px solid var(--line);background:#eee}
+.swatchbox.big .sw{border-radius:50%}
+.swatchbox span{font-family:var(--mono);font-size:.64rem;color:var(--muted);text-align:center;word-break:break-word}
+.plus{font-family:var(--display);font-size:1.4rem;color:var(--muted)}
+.readouts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:16px}
+.readout{background:var(--card);padding:11px 10px;display:flex;flex-direction:column;gap:2px}
+.rl{font-family:var(--mono);font-size:.58rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.rv{font-family:var(--mono);font-size:.92rem}
+.verdict{margin-top:14px;font-size:.92rem;padding-left:12px;border-left:3px solid var(--yellow)}
+#ramp{width:100%;height:auto;aspect-ratio:6/1;min-height:110px;display:block;margin-top:12px;border-radius:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-family:var(--mono);font-size:.64rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.l-a{background:var(--yellow)}.l-b{background:var(--blue)}.l-mark{background:var(--ink)}
+.read-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:22px}
+@media(min-width:820px){.read-grid{grid-template-columns:repeat(3,1fr)}}
+.read-grid h3{font-family:var(--display);font-size:1.2rem;margin:0 0 8px;font-weight:600}
+.read-grid p{font-size:.87rem;color:var(--muted)}
+.method-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:22px}
+@media(min-width:820px){.method-grid{grid-template-columns:repeat(2,1fr)}}
+.method-grid p{font-size:.85rem;color:var(--muted);margin-top:8px}
+.formula{font-family:var(--mono)!important;font-size:.76rem;color:var(--ink)!important;background:#f6efe2;border:1px solid var(--line);border-radius:7px;padding:8px 10px;overflow-x:auto}
+.caveat{margin-top:18px;font-size:.79rem;color:var(--muted);border-left:3px solid var(--red);padding-left:12px;max-width:80ch}
+.foot{border-top:1px solid var(--line);background:#f4ece0}
+.foot-in{width:min(1120px,92vw);margin:0 auto;padding:24px 0;display:flex;gap:18px;justify-content:space-between;flex-wrap:wrap}
+.foot-note{font-size:.75rem;color:var(--muted);margin-top:8px;max-width:44ch}
+.foot-links{display:flex;gap:16px;font-size:.78rem;color:var(--muted)}
+@media(max-width:620px){
+  .card-title .hint{margin-left:0;flex-basis:100%;text-align:left;letter-spacing:.05em;font-size:.58rem}
+  .mixrow{gap:6px}
+  .swatchbox{flex:1 1 60px}
+  .plus{font-size:1.1rem}
+}
+
+</style>
+</head>
+<body class="locked">
+<div id="intro" class="intro">
+  <div class="intro-inner">
+    <div class="intro-mark" aria-hidden="true"><svg viewBox="0 0 70 56" width="76" height="60"><circle cx="26" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="44" cy="32" r="15" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></div>
+    <div class="intro-word">PIGMENT</div>
+    <p class="intro-sub">blue and yellow make olive, not green</p>
+    <div class="intro-bar"><span></span></div>
+    <button id="skipIntro" class="intro-skip">Skip intro</button>
+  </div>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="#hero"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><circle cx="13" cy="14" r="8" fill="currentColor" opacity=".9"/><circle cx="20" cy="19" r="8" fill="currentColor" opacity=".55"/></svg><span>Pigment</span></a>
+  <nav class="nav"><a href="#bench">The bench</a><a href="#read">Reading it</a><a href="#method">Method</a></nav>
+</header>
+
+<main>
+  <section id="hero" class="hero">
+    <canvas id="heroArt" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Colour · painting</p>
+      <h1>Two paints, one ratio,<br><em>and the colour you actually get.</em></h1>
+      <p class="lede">Pigment does not mix like light. It mixes by subtraction: every paint absorbs part of the spectrum and what is left is what you see, which is why cadmium yellow and ultramarine make an olive rather than a bright green, and why a third colour so often turns a mix to mud. Pigment computes the mix and shows the arithmetic.</p>
+      <div class="hero-cta"><a class="btn primary" href="#bench">Mix two paints</a><a class="btn ghost" href="#method">See the method</a></div>
+      <ul class="hero-stats"><li><b>8</b><span>pigments</span></li><li><b>21</b><span>mixes on the ramp</span></li><li><b>ΔE</b><span>distance in Lab</span></li></ul>
+    </div>
+  </section>
+
+  <section id="bench" class="section">
+    <div class="section-head">
+      <p class="kicker">01 — The bench</p>
+      <h2>Pick two, set the ratio, read the colour.</h2>
+      <p class="sub">The swatches on the left are the paints as they come out of the tube. The right is the mix. The ramp underneath is every ratio from all of one to all of the other, so you can see where the colour goes before you commit a palette to it.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">Paints</div>
+        <div class="field"><label for="pa">Paint A</label><select id="pa"></select></div>
+        <div class="field"><label for="pb">Paint B</label><select id="pb"></select></div>
+        <label class="slider"><span class="slabel">Share of paint B <output id="ratioOut">50%</output></span><input id="ratio" type="range" min="0" max="100" step="1" value="50"></label>
+        <label class="slider"><span class="slabel">White added <output id="whiteOut">0%</output></span><input id="white" type="range" min="0" max="80" step="1" value="0"></label>
+        <div class="row-btns"><button id="swapBtn" class="btn ghost small">Swap A and B</button><button id="resetBtn" class="btn ghost small">Reset</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">The mix</div>
+        <div class="mixrow">
+          <div class="swatchbox"><div class="sw" id="swA"></div><span id="nameA">—</span></div>
+          <div class="plus">+</div>
+          <div class="swatchbox"><div class="sw" id="swB"></div><span id="nameB">—</span></div>
+          <div class="plus">=</div>
+          <div class="swatchbox big"><div class="sw" id="swMix"></div><span id="hexMix">—</span></div>
+        </div>
+        <div class="readouts" id="readouts"></div>
+        <p class="verdict" id="verdict"></p>
+      </div>
+    </div>
+
+    <div class="card wide">
+      <div class="card-title">The ramp <span class="hint">every ratio, left to right</span></div>
+      <canvas id="ramp" aria-label="Mix ramp across every ratio"></canvas>
+      <div class="legend"><span><i class="l-a"></i>all paint A</span><span><i class="l-b"></i>all paint B</span><span><i class="l-mark"></i>your ratio</span></div>
+    </div>
+  </section>
+
+  <section id="read" class="section read">
+    <div class="section-head"><p class="kicker">02 — Reading it</p><h2>Why mixes go dull.</h2></div>
+    <div class="read-grid">
+      <article class="card"><h3>Paint subtracts</h3><p>A yellow paint reflects red and green and eats blue. An ultramarine reflects blue and eats red. Mixed, each eats what the other reflects, and what survives is a narrow band: olive, not green. A green needs a blue that leaves some green alone, which is why painters reach for phthalo or viridian.</p></article>
+      <article class="card"><h3>Dark pigments dominate</h3><p>Mixing in linear light with a geometric mean means a channel that one paint has almost none of stays almost none. A spoonful of black or phthalo blue drags a whole mix, which is why painters add them last and by the brush tip.</p></article>
+      <article class="card"><h3>Chroma is the thing you lose</h3><p>Lightness barely moves; colourfulness collapses. The page measures that drop in Lab, where chroma is the distance from the grey axis, and warns before you build a palette on a mix that has already gone muddy.</p></article>
+    </div>
+  </section>
+
+  <section id="method" class="section method">
+    <div class="section-head"><p class="kicker">03 — Method</p><h2>The equations, written down.</h2></div>
+    <div class="method-grid">
+      <article class="card"><div class="card-title">Linear light</div><p class="formula">L = ((c + 0.055)/1.055)^2.4</p><p>Each sRGB channel is linearised first, so the mixing happens in light rather than in the display's gamma curve.</p></article>
+      <article class="card"><div class="card-title">Subtractive mix</div><p class="formula">L_mix = exp(wA·ln LA + wB·ln LB)</p><p>A weighted geometric mean per channel, which behaves like absorption: whichever paint is darker in a channel controls that channel. White is then mixed in the same way, at its own share.</p></article>
+      <article class="card"><div class="card-title">Lab and chroma</div><p class="formula">C = √(a² + b²)</p><p>sRGB is converted to XYZ under D65 and then to Lab. Chroma is the distance from the neutral axis, so a mix that loses chroma is a mix that has gone grey.</p></article>
+      <article class="card"><div class="card-title">Distance to the nearest pigment</div><p class="formula">ΔE76 = √(ΔL² + Δa² + Δb²)</p><p>How far the mix sits from every paint in the palette, and which one it is closest to. A mix with a small ΔE to another paint is a mix you could have bought.</p></article>
+    </div>
+    <p class="caveat">An approximation, not a spectrophotometer. Real pigments have spectral reflectance curves, particle sizes, opacity and tinting strength, and the same two tubes can mix differently wet and dry. The geometric mean in linear light reproduces the direction of pigment mixing well enough to plan with, but a mix you care about should be made on a board before it goes on a canvas.</p>
+  </section>
+</main>
+
+<footer class="foot"><div class="foot-in">
+  <div><div class="brand small"><svg viewBox="0 0 32 32" width="16" height="16" aria-hidden="true"><circle cx="13" cy="14" r="8" fill="currentColor" opacity=".9"/><circle cx="20" cy="19" r="8" fill="currentColor" opacity=".55"/></svg><span>Pigment</span></div>
+  <p class="foot-note">A paint-mixing bench, built for InnovArt 2027.</p></div>
+  <div class="foot-links"><a href="#bench">The bench</a><a href="#read">Reading it</a><a href="#method">Method</a></div>
+</div></footer>
+<script>
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+
+  var PIGMENTS = [
+    { name: 'Cadmium Yellow', hex: '#FFCC00' },
+    { name: 'Lemon Yellow', hex: '#F6E05E' },
+    { name: 'Cadmium Red', hex: '#D3232B' },
+    { name: 'Alizarin Crimson', hex: '#8E1B2B' },
+    { name: 'Ultramarine', hex: '#2A2E8F' },
+    { name: 'Phthalo Blue', hex: '#0B5C8A' },
+    { name: 'Viridian', hex: '#0F7A5A' },
+    { name: 'Titanium White', hex: '#FAFAF7' },
+    { name: 'Ivory Black', hex: '#1A1A1A' }
+  ];
+  var S = { a: 0, b: 4, ratio: 50, white: 0 };
+
+  function hexToRgb(hex) {
+    return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+  }
+  function rgbToHex(rgb) {
+    return '#' + rgb.map(function (v) {
+      var n = Math.max(0, Math.min(255, Math.round(v)));
+      return (n < 16 ? '0' : '') + n.toString(16);
+    }).join('').toUpperCase();
+  }
+  function toLinear(c) {
+    var s = c / 255;
+    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  }
+  function toSrgb(l) {
+    var v = l <= 0.0031308 ? l * 12.92 : 1.055 * Math.pow(l, 1 / 2.4) - 0.055;
+    return Math.max(0, Math.min(1, v)) * 255;
+  }
+  function mixLinear(l1, l2, w2) {
+    var e = 1e-4;
+    var w1 = 1 - w2;
+    return Math.exp(w1 * Math.log(Math.max(e, l1)) + w2 * Math.log(Math.max(e, l2)));
+  }
+  function rgbToXyz(rgb) {
+    var r = toLinear(rgb[0]), g = toLinear(rgb[1]), b = toLinear(rgb[2]);
+    return [
+      r * 0.4124 + g * 0.3576 + b * 0.1805,
+      r * 0.2126 + g * 0.7152 + b * 0.0722,
+      r * 0.0193 + g * 0.1192 + b * 0.9505
+    ];
+  }
+  function xyzToLab(xyz) {
+    var white = [0.95047, 1.0, 1.08883];
+    var f = xyz.map(function (v, i) {
+      var t = v / white[i];
+      return t > 0.008856 ? Math.cbrt(t) : (7.787 * t + 16 / 116);
+    });
+    return [116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2])];
+  }
+  function labOf(rgb) { return xyzToLab(rgbToXyz(rgb)); }
+  function chroma(lab) { return Math.sqrt(lab[1] * lab[1] + lab[2] * lab[2]); }
+  function deltaE(l1, l2) {
+    return Math.sqrt(Math.pow(l1[0] - l2[0], 2) + Math.pow(l1[1] - l2[1], 2) + Math.pow(l1[2] - l2[2], 2));
+  }
+
+  function mixHex(hexA, hexB, wB, whiteShare) {
+    var A = hexToRgb(hexA).map(toLinear);
+    var B = hexToRgb(hexB).map(toLinear);
+    var out = [0, 1, 2].map(function (i) { return mixLinear(A[i], B[i], wB); });
+    if (whiteShare > 0) {
+      var W = hexToRgb('#FAFAF7').map(toLinear);
+      out = out.map(function (v, i) { return mixLinear(v, W[i], whiteShare); });
+    }
+    return rgbToHex(out.map(toSrgb));
+  }
+
+  function nearestPigment(lab) {
+    var best = null;
+    PIGMENTS.forEach(function (p) {
+      var d = deltaE(lab, labOf(hexToRgb(p.hex)));
+      if (!best || d < best.d) best = { p: p, d: d };
+    });
+    return best;
+  }
+
+  function fit(c) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = c.clientWidth, h = c.clientHeight;
+    if (!w || !h) return null;
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    }
+    var g = c.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    return { g: g, w: w, h: h };
+  }
+
+  function drawRamp() {
+    var f = fit($('ramp')); if (!f) return;
+    var g = f.g, w = f.w, h = f.h;
+    var A = PIGMENTS[S.a].hex, B = PIGMENTS[S.b].hex;
+    var steps = 96;
+    var bw = w / steps;
+    for (var i = 0; i < steps; i++) {
+      var t = i / (steps - 1);
+      g.fillStyle = mixHex(A, B, t, S.white / 100);
+      g.fillRect(i * bw, 0, bw + 1, h);
+    }
+    var x = (S.ratio / 100) * w;
+    g.strokeStyle = '#1d1a17'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke();
+    g.fillStyle = '#ffffff';
+    g.fillRect(x - 3, h - 20, 6, 20);
+  }
+
+  function render() {
+    var A = PIGMENTS[S.a], B = PIGMENTS[S.b];
+    var wB = S.ratio / 100;
+    var mix = mixHex(A.hex, B.hex, wB, S.white / 100);
+    var mixRgb = hexToRgb(mix);
+    var labMix = labOf(mixRgb);
+    var labA = labOf(hexToRgb(A.hex)), labB = labOf(hexToRgb(B.hex));
+    var cA = chroma(labA), cB = chroma(labB), cM = chroma(labMix);
+    var brightest = Math.max(cA, cB);
+    var loss = brightest > 0 ? Math.max(0, 1 - cM / brightest) : 0;
+    var near = nearestPigment(labMix);
+
+    $('swA').style.background = A.hex;
+    $('swB').style.background = B.hex;
+    $('swMix').style.background = mix;
+    $('nameA').textContent = A.name;
+    $('nameB').textContent = B.name;
+    $('hexMix').textContent = mix;
+    $('ratioOut').textContent = S.ratio + '%';
+    $('whiteOut').textContent = S.white + '%';
+
+    $('readouts').innerHTML =
+      '<div class="readout"><span class="rl">The mix</span><span class="rv">' + mix + '</span></div>' +
+      '<div class="readout"><span class="rl">Lab</span><span class="rv">' + labMix.map(function (v) { return v.toFixed(0); }).join(' / ') + '</span></div>' +
+      '<div class="readout"><span class="rl">Chroma</span><span class="rv">' + cM.toFixed(1) + ' of ' + brightest.toFixed(1) + '</span></div>' +
+      '<div class="readout"><span class="rl">Chroma lost</span><span class="rv">' + Math.round(loss * 100) + '%</span></div>' +
+      '<div class="readout"><span class="rl">Nearest paint</span><span class="rv">' + near.p.name + '</span></div>' +
+      '<div class="readout"><span class="rl">ΔE to it</span><span class="rv">' + near.d.toFixed(1) + '</span></div>';
+
+    var msg = '';
+    if (loss > 0.45) {
+      msg = 'This is a muddy mix: it keeps only ' + Math.round((1 - loss) * 100) + '% of the colourfulness of the brighter paint. ' +
+        A.name + ' and ' + B.name + ' sit far apart in hue, so each absorbs much of what the other reflects.';
+    } else if (loss > 0.2) {
+      msg = 'A workable mix with ' + Math.round(loss * 100) + '% of the chroma gone. Push the ratio further and it will keep greying.';
+    } else {
+      msg = 'A clean mix: it holds ' + Math.round((1 - loss) * 100) + '% of the brighter paint\'s chroma, and sits ' +
+        near.d.toFixed(1) + ' ΔE from ' + near.p.name + '.';
+    }
+    if (S.white > 0) msg += ' With ' + S.white + '% white it has been tinted rather than mixed toward grey.';
+    $('verdict').textContent = msg;
+
+    drawRamp();
+  }
+
+  function buildSelects() {
+    ['pa', 'pb'].forEach(function (id, idx) {
+      var sel = $(id);
+      sel.innerHTML = PIGMENTS.map(function (p, i) {
+        return '<option value="' + i + '">' + p.name + '</option>';
+      }).join('');
+      sel.value = idx === 0 ? S.a : S.b;
+    });
+  }
+
+  function startHero() {
+    var c = $('heroArt'), g = c.getContext('2d');
+    var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), t0 = performance.now();
+    var blobs = [];
+    function size() {
+      W = c.clientWidth; H = c.clientHeight;
+      c.width = Math.max(1, Math.round(W * dpr)); c.height = Math.max(1, Math.round(H * dpr));
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      blobs = [
+        { c: '#ffcc00', x: 0.28, y: 0.42, r: 0.24, s: 0.11 },
+        { c: '#2a2e8f', x: 0.52, y: 0.55, r: 0.26, s: -0.09 },
+        { c: '#d3232b', x: 0.74, y: 0.36, r: 0.18, s: 0.07 }
+      ];
+    }
+    size(); window.addEventListener('resize', size);
+    function frame(now) {
+      var t = (now - t0) / 1000;
+      g.fillStyle = '#17130f'; g.fillRect(0, 0, W, H);
+      blobs.forEach(function (b, i) {
+        var x = W * (b.x + Math.sin(t * b.s + i) * 0.06);
+        var y = H * (b.y + Math.cos(t * b.s * 1.3 + i) * 0.07);
+        var r = Math.min(W, H) * b.r * (1 + 0.05 * Math.sin(t * 0.8 + i));
+        var grad = g.createRadialGradient(x, y, 0, x, y, r);
+        grad.addColorStop(0, b.c);
+        grad.addColorStop(1, 'rgba(23,19,15,0)');
+        g.globalAlpha = 0.55;
+        g.fillStyle = grad;
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = 1;
+      });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function initIntro() {
+    var el = $('intro'), skip = $('skipIntro');
+    function hide() { if (el && !el.classList.contains('gone')) { el.classList.add('gone'); document.body.classList.remove('locked'); } }
+    skip.addEventListener('click', hide);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+    setTimeout(hide, 2200);
+  }
+
+  function wire() {
+    $('pa').addEventListener('change', function () { S.a = +this.value; render(); });
+    $('pb').addEventListener('change', function () { S.b = +this.value; render(); });
+    $('ratio').addEventListener('input', function () { S.ratio = +this.value; render(); });
+    $('white').addEventListener('input', function () { S.white = +this.value; render(); });
+    $('swapBtn').addEventListener('click', function () {
+      var t = S.a; S.a = S.b; S.b = t;
+      S.ratio = 100 - S.ratio;
+      $('pa').value = S.a; $('pb').value = S.b; $('ratio').value = S.ratio;
+      render();
+    });
+    $('resetBtn').addEventListener('click', function () {
+      S = { a: 0, b: 4, ratio: 50, white: 0 };
+      $('pa').value = S.a; $('pb').value = S.b; $('ratio').value = S.ratio; $('white').value = S.white;
+      render();
+    });
+    window.addEventListener('resize', render);
+  }
+
+  function init() { initIntro(); startHero(); buildSelects(); wire(); render(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
